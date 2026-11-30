@@ -17,6 +17,9 @@
     try{return typeof fmtCompactMoney==='function'?fmtCompactMoney(v):money(v);}
     catch(e){return money(v);}
   }
+  function moneyM(v){
+    return '$ '+(num(v)/1e6).toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})+' M';
+  }
   function num(v){
     try{return typeof numeric==='function'?numeric(v):Number(v)||0;}
     catch(e){return Number(v)||0;}
@@ -180,11 +183,11 @@
     const sinAdj=Math.max(0,total-adjudicadas-fracasadas);
 
     document.getElementById('licKpiCount').textContent=total;
-    document.getElementById('licKpiBudget').textContent=compact(budget);
-    document.getElementById('licKpiAward').textContent=compact(awarded);
+    document.getElementById('licKpiBudget').textContent=moneyM(budget);
+    document.getElementById('licKpiAward').textContent=moneyM(awarded);
     document.getElementById('licKpiCities').textContent=cities;
     const diffEl=document.getElementById('licKpiDiff');
-    diffEl.textContent=(diff>=0?'+':'')+compact(diff).replace('$ ','$ ');
+    diffEl.textContent=(diff>=0?'+':'')+moneyM(diff);
     diffEl.classList.toggle('negative',diff<0);
     document.getElementById('licKpiDiffPct').textContent=(diffPct>=0?'+':'')+pct(diffPct)+' · Adjudicado vs. oficial';
     document.getElementById('licitadasTabCount').textContent='('+total+')';
