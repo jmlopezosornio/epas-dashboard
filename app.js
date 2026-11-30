@@ -73,7 +73,7 @@
       document.body.appendChild(purchases);
 
       var execution=document.createElement('script');
-      execution.src='execution.js?v=20261106-2';
+      execution.src='execution.js?v=20261130-1';
       execution.onload=function(){
         setTimeout(function(){
           var css=document.querySelector('link[data-execution-css]');
@@ -114,6 +114,22 @@
           obsScript.src='execution-observations-v2.js?v=20261027-1';
           obsScript.onerror=function(){console.error('No se pudo cargar execution-observations-v2.js');};
           document.body.appendChild(obsScript);
+
+          var licCss=document.querySelector('link[data-licitadas-2026]');
+          if(!licCss){
+            licCss=document.createElement('link');
+            licCss.rel='stylesheet';
+            licCss.href='licitadas-2026.css?v=20261130-1';
+            licCss.dataset.licitadas2026='1';
+            document.head.appendChild(licCss);
+          }else{
+            licCss.href='licitadas-2026.css?v=20261130-1';
+          }
+
+          var licScript=document.createElement('script');
+          licScript.src='licitadas-2026.js?v=20261130-1';
+          licScript.onerror=function(){console.error('No se pudo cargar licitadas-2026.js');};
+          document.body.appendChild(licScript);
         },50);
       };
       execution.onerror=function(){console.error('No se pudo cargar execution.js');};
