@@ -1,0 +1,63 @@
+/* Obras Licitadas 2026 · estilo EPAS */
+.licitadas-view{display:grid;gap:12px}
+.licitadas-view[hidden]{display:none!important}
+.licitadas-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.lic-kpi{position:relative;overflow:hidden;min-height:90px;padding:16px 14px 13px 76px!important;border-radius:13px!important;box-shadow:0 6px 18px rgba(11,41,66,.055)!important}
+.lic-kpi::before{content:'';position:absolute;left:15px;top:17px;width:46px;height:46px;border-radius:50%;background:#e8f5fd;border:1px solid #d5ecf8}
+.lic-kpi::after{position:absolute;left:15px;top:17px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#1287c9}
+.lic-count::after{content:'▤'}
+.lic-budget::after{content:'$';color:#1688f0}
+.lic-award::after{content:'✓';color:#20a866}.lic-award::before{background:#eaf8f1;border-color:#d6efe2}
+.lic-city::after{content:'⌖';color:#1286a0}.lic-city::before{background:#eaf8fa;border-color:#d0edef}
+.lic-diff::after{content:'↕';color:#20a866}.lic-diff::before{background:#eaf8f1;border-color:#d6efe2}
+.lic-kpi span{font-size:11px;font-weight:800;color:#34536a;text-transform:uppercase;letter-spacing:.02em}
+.lic-kpi strong{font-size:clamp(22px,1.75vw,30px);margin:8px 0 4px;color:#0b2f57;line-height:1.05;white-space:nowrap}
+.lic-kpi small{font-size:11px;color:#6b7f8e}
+.lic-diff strong{color:#178444}.lic-diff strong.negative{color:#bc2833}
+
+.licitadas-summary-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+.lic-system-panel,.lic-status-panel{padding:16px;border-radius:13px;box-shadow:0 5px 18px rgba(11,41,66,.05)}
+.lic-system-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(180px,1fr);align-items:center;gap:18px;min-height:245px}
+.lic-system-chart{height:235px}
+.lic-system-legend{display:grid;gap:12px}
+.lic-system-legend>div{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:9px;color:#27465d;font-size:13px}
+.lic-system-legend i{width:13px;height:13px;border-radius:4px}
+.lic-system-legend strong{font-size:18px;color:#0b2f57}
+
+.lic-status-rows{display:grid;gap:12px;padding:15px 4px 5px}
+.lic-status-row{min-height:65px;border-radius:11px;display:grid;grid-template-columns:44px auto 1fr;align-items:center;gap:12px;padding:0 18px;font-weight:800}
+.lic-status-row .lic-status-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:900}
+.lic-status-row strong{font-size:30px;line-height:1}
+.lic-status-row span:last-child{font-size:17px}
+.lic-status-row.awarded{background:#e7f7e4;color:#177638}.lic-status-row.awarded .lic-status-icon{background:#2daf48}
+.lic-status-row.failed{background:#ffe9e8;color:#af1f28}.lic-status-row.failed .lic-status-icon{background:#ef3c42}
+.lic-status-row.pending{background:#fff4d9;color:#8a6200}.lic-status-row.pending .lic-status-icon{background:#e7a919}
+
+.lic-table-panel{padding:0!important;overflow:hidden;border-radius:13px!important;box-shadow:0 5px 18px rgba(11,41,66,.05)!important}
+.lic-table-title{padding:16px 17px 10px;margin:0!important}
+.lic-table-title small{color:#6b7f8e;font-weight:700}
+.lic-table-wrap{overflow:auto;max-height:500px;border-top:1px solid #dce8f0}
+.lic-table{width:100%;min-width:1180px;border-collapse:collapse}
+.lic-table th{position:sticky;top:0;z-index:2;background:#eff5f9;color:#3d5669;padding:10px 12px;font-size:10.5px;font-weight:850;text-transform:uppercase;letter-spacing:.03em}
+.lic-table td{padding:10px 12px;border-top:1px solid #e6edf2;color:#17334b;font-size:11.5px;vertical-align:top;background:#fff}
+.lic-table tbody tr:nth-child(even) td{background:#fbfdfe}
+.lic-locality{width:13%}.lic-name{width:38%}.lic-budget-cell{width:18%}
+.lic-name strong,.lic-budget-cell strong{display:block;font-weight:800}
+.lic-observation{display:block;margin-top:4px;color:#62798a;font-size:10.5px;line-height:1.35;font-weight:500}
+.lic-adjudicado{display:block;margin-top:4px;color:#516b7d;font-size:10.5px;line-height:1.3;font-weight:700}
+.lic-system-pill{display:inline-flex;padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:850;white-space:nowrap}
+.lic-system-pill.water{background:#e5f3ff;color:#116db2}.lic-system-pill.san{background:#e8f7ed;color:#138248}
+.lic-nowrap{white-space:nowrap}.lic-table .numeric{text-align:right;font-variant-numeric:tabular-nums}
+
+@media(max-width:1300px){
+  .licitadas-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .licitadas-summary-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:900px){
+  .licitadas-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .licitadas-summary-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .licitadas-kpis{grid-template-columns:1fr}
+  .lic-system-layout{grid-template-columns:1fr}
+}
