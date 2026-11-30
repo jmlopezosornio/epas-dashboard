@@ -102,6 +102,7 @@
     const tabs=document.createElement('div');tabs.className='works-mode-tabs';tabs.id='worksModeTabs';tabs.innerHTML=`
       <button class="works-mode-tab active" data-works-mode="execution">Obras en ejecución <span class="mode-count" id="execTabCount"></span></button>
       <button class="works-mode-tab" data-works-mode="works">Obras a contratar <span class="mode-count" id="worksPlanCount"></span></button>
+      <button class="works-mode-tab" data-works-mode="licitadas">Obras licitadas 2026 <span class="mode-count" id="licitadasTabCount"></span></button>
       <button class="works-mode-tab" data-works-mode="projects">Proyectos a contratar <span class="mode-count" id="projectsPlanCount"></span></button>`;
     heading.insertAdjacentElement('afterend',tabs);
 
@@ -146,14 +147,34 @@
     execState.mode=mode;
     document.querySelectorAll('.works-mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.worksMode===mode));
     const exec=document.getElementById('executionView');
+    const lic=document.getElementById('licitadas2026View');
     const plan=planSections();
-    const h=document.querySelector('#tab-obras .plan-heading h2');const p=document.querySelector('#tab-obras .plan-heading p');
+    const h=document.querySelector('#tab-obras .plan-heading h2');
+    const p=document.querySelector('#tab-obras .plan-heading p');
+    const reload=document.getElementById('reloadWorksDefault');
+
+    if(lic) lic.hidden=mode!=='licitadas';
+
     if(mode==='execution'){
-      exec.hidden=false;plan.forEach(x=>x.classList.add('works-plan-hidden'));
-      if(h)h.textContent='Obras en ejecución';if(p)p.textContent='Seguimiento de obras EPAS · estado de ejecución y avance actualizado';
+      exec.hidden=false;
+      plan.forEach(x=>x.classList.add('works-plan-hidden'));
+      if(h)h.textContent='Obras en ejecución';
+      if(p)p.textContent='Seguimiento de obras EPAS · estado de ejecución y avance actualizado';
+      if(reload)reload.style.display='';
       if(!execState.loaded)loadExecution();else renderExecution();
+    }else if(mode==='licitadas'){
+      exec.hidden=true;
+      plan.forEach(x=>x.classList.add('works-plan-hidden'));
+      if(h)h.textContent='Obras licitadas 2026';
+      if(p)p.textContent='Seguimiento de licitaciones y adjudicaciones EPAS';
+      if(reload)reload.style.display='none';
+      try{
+        if(typeof window.openLicitadas2026==='function') window.openLicitadas2026();
+      }catch(e){console.warn('Obras licitadas 2026:',e);}
     }else{
-      exec.hidden=true;plan.forEach(x=>x.classList.remove('works-plan-hidden'));
+      exec.hidden=true;
+      plan.forEach(x=>x.classList.remove('works-plan-hidden'));
+      if(reload)reload.style.display='';
       const planKpis=document.querySelector('#tab-obras .plan-kpis');
       const workKpi=document.querySelector('#tab-obras .kpi-work');
       const projectKpi=document.querySelector('#tab-obras .kpi-project');
@@ -164,7 +185,10 @@
       if(typeof state!=='undefined')state.planTableMode=mode==='works'?'OBRA':'PROYECTO';
       if(h)h.textContent=mode==='works'?'Obras a contratar':'Proyectos a contratar';
       if(p)p.textContent=mode==='works'?'Cartera de obras EPAS · programación de inversión 2026–2029':'Cartera de proyectos EPAS · programación de contratación 2026–2029';
-      try{if(typeof renderPlan==='function')renderPlan();setTimeout(()=>{if(typeof refreshPlanMapView==='function')refreshPlanMapView();},120);}catch(e){console.warn(e);}
+      try{
+        if(typeof renderPlan==='function')renderPlan();
+        setTimeout(()=>{if(typeof refreshPlanMapView==='function')refreshPlanMapView();},120);
+      }catch(e){console.warn(e);}
     }
   }
 
