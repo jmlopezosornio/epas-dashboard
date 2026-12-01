@@ -3,6 +3,7 @@
   const WORKS_GID='0';
   const dateByKey=new Map();
   const observationByKey=new Map();
+  const expedienteStatusByKey=new Map();
   let loaded=false;
 
   function keyPart(v){
@@ -22,17 +23,25 @@
   async function loadDates(){
     try{
       const matrix=await loadGvizJsonp(BOOK_ID,WORKS_GID);
+      let section='';
       for(let i=0;i<matrix.length;i++){
         const r=matrix[i]||[];
         const first=keyPart(r[0]);
-        if(!first || first==='OBRAS A EJECUTAR' || first==='LOCALIDAD' || first==='PROYECTOS A CONTRATAR' || first.startsWith('SUBTOTALES') || first.startsWith('TOTALES')) continue;
+        if(first==='OBRAS A EJECUTAR'){section='WORKS';continue;}
+        if(first==='PROYECTOS A CONTRATAR'){section='PROJECTS';continue;}
+        if(!first || first==='LOCALIDAD' || first.startsWith('SUBTOTALES') || first.startsWith('TOTALES')) continue;
         const k=rowKey(r[0],r[1],r[9]);
         dateByKey.set(k,normalizeDate(r[10]));
         const obs=String(r[12]??'').replace(/\s+/g,' ').trim();
         if(obs) observationByKey.set(k,obs);
+        if(section==='WORKS'){
+          const status=String(r[13]??'').replace(/\s+/g,' ').trim();
+          if(status) expedienteStatusByKey.set(k,status);
+        }
       }
       loaded=true;
       enhancePlanTable();
+      syncExpedienteTooltips();
     }catch(err){
       console.warn('No se pudo leer Fecha de Licitación:',err);
     }
@@ -97,6 +106,7 @@
     cells[8].remove();
 
     const key=rowKey(localidad,nombre,expediente);
+    tr.dataset.planRowKey=key;
     const lic=document.createElement('td');
     const value=dateByKey.get(key) || '—';
     lic.textContent=value;
@@ -118,6 +128,50 @@
     tr.dataset.planV2Done='1';
   }
 
+  function todayLabel(){
+    const d=new Date();
+    return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  }
+
+  function addExpedienteTip(cell,text){
+    if(!cell || !text || cell.querySelector('.plan-expediente-status-tip')) return;
+    const info=document.createElement('span');
+    info.className='plan-expediente-status-tip';
+    info.textContent='i';
+    info.setAttribute('data-tip',text);
+    info.setAttribute('title',text);
+    info.setAttribute('tabindex','0');
+    info.setAttribute('aria-label','Estado del expediente: '+text);
+    cell.appendChild(document.createTextNode(' '));
+    cell.appendChild(info);
+  }
+
+  function syncExpedienteTooltips(){
+    if(currentPlanMode()!=='OBRA') return;
+    const table=document.querySelector('.plan-table');
+    const body=document.getElementById('planDetailBody');
+    if(!table||!body) return;
+    const headers=[...table.querySelectorAll('thead th')];
+    const expIndex=headers.findIndex(th=>keyPart(th.textContent)==='EXPEDIENTE');
+    if(expIndex<0) return;
+
+    [...body.querySelectorAll('tr')].forEach(tr=>{
+      const cells=[...tr.children];
+      const expCell=cells[expIndex];
+      if(!expCell) return;
+      expCell.querySelector('.plan-expediente-status-tip')?.remove();
+      const rawExp=String(expCell.textContent||'').replace(/\s+/g,' ').trim();
+      const key=tr.dataset.planRowKey;
+      let tip='';
+      if(keyPart(rawExp).includes('SIN EXPEDIENTE')){
+        tip=todayLabel()+' · En Gerencia de Ingeniería';
+      }else if(key){
+        tip=expedienteStatusByKey.get(key)||'';
+      }
+      if(tip) addExpedienteTip(expCell,tip);
+    });
+  }
+
   function syncInvestmentVisibility(){
     const hide=currentPlanMode()==='OBRA';
     const table=document.querySelector('.plan-table');
@@ -134,6 +188,7 @@
     enhanceHeader(table);
     [...body.querySelectorAll('tr')].forEach(enhanceRow);
     syncInvestmentVisibility();
+    syncExpedienteTooltips();
   }
 
 
@@ -337,6 +392,10 @@
     .plan-investment-cell{line-height:1.55}
     .plan-col-hidden{display:none!important}
     .plan-licitacion-cell{white-space:nowrap;color:#27445a}
+    .plan-expediente-status-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e8f3ff;color:#1477c9;font-size:11px;font-weight:900;cursor:help;vertical-align:middle;margin-left:5px}
+    .plan-expediente-status-tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:360px;min-width:190px;padding:9px 11px;border-radius:9px;background:#0d2b48;color:#fff;font-size:11px;font-weight:600;line-height:1.45;white-space:normal;box-shadow:0 8px 24px rgba(13,43,72,.22);opacity:0;visibility:hidden;pointer-events:none;z-index:1200}
+    .plan-expediente-status-tip::before{content:'';position:absolute;left:50%;bottom:100%;transform:translate(-50%,5px);border:6px solid transparent;border-top-color:#0d2b48;opacity:0;visibility:hidden;z-index:1201}
+    .plan-expediente-status-tip:hover::after,.plan-expediente-status-tip:focus::after,.plan-expediente-status-tip:hover::before,.plan-expediente-status-tip:focus::before{opacity:1;visibility:visible}
   `;
   document.head.appendChild(style);
 
