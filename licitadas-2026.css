@@ -61,3 +61,73 @@
   .licitadas-kpis{grid-template-columns:1fr}
   .lic-system-layout{grid-template-columns:1fr}
 }
+
+
+/* Estado desde columna J */
+.lic-status-layout{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(220px,1fr);align-items:center;gap:20px;min-height:245px}
+.lic-status-chart{height:235px}
+.lic-status-legend{display:grid;gap:12px}
+.lic-status-legend>div{display:grid;grid-template-columns:14px 1fr auto auto;align-items:center;gap:9px;color:#27465d;font-size:13px}
+.lic-status-legend i{width:13px;height:13px;border-radius:4px}
+.lic-status-legend strong{font-size:18px;color:#0b2f57}
+.lic-status-legend small{font-size:11px;color:#6b7f8e;font-weight:700}
+
+.lic-state-tip{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:18px;
+  height:18px;
+  margin-left:6px;
+  border-radius:50%;
+  font-size:11px;
+  font-weight:900;
+  cursor:help;
+  vertical-align:middle;
+}
+.lic-state-tip.adjudicada{background:#e5f7ed;color:#16834a}
+.lic-state-tip.preadjudicada{background:#fff4d6;color:#9a6900}
+.lic-state-tip.fracasada{background:#ffe6e8;color:#b4232e}
+.lic-state-tip.neutral{background:#eef2f5;color:#607487}
+.lic-state-tip::after{
+  content:attr(data-tip);
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 8px);
+  transform:translateX(-50%);
+  min-width:150px;
+  width:max-content;
+  max-width:240px;
+  padding:8px 10px;
+  border-radius:8px;
+  background:#0d2b48;
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.35;
+  white-space:normal;
+  box-shadow:0 8px 20px rgba(13,43,72,.22);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  z-index:1200;
+}
+.lic-state-tip::before{
+  content:'';
+  position:absolute;
+  left:50%;
+  bottom:100%;
+  transform:translate(-50%,5px);
+  border:6px solid transparent;
+  border-top-color:#0d2b48;
+  opacity:0;
+  visibility:hidden;
+  z-index:1201;
+}
+.lic-state-tip:hover::after,.lic-state-tip:focus::after,
+.lic-state-tip:hover::before,.lic-state-tip:focus::before{opacity:1;visibility:visible}
+
+@media(max-width:900px){
+  .lic-status-layout{grid-template-columns:1fr}
+}
