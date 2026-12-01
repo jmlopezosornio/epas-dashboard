@@ -119,7 +119,7 @@
           if(!licCss){
             licCss=document.createElement('link');
             licCss.rel='stylesheet';
-            licCss.href='licitadas-2026.css?v=20261130-1';
+            licCss.href='licitadas-2026.css?v=20261201-1';
             licCss.dataset.licitadas2026='1';
             document.head.appendChild(licCss);
           }else{
@@ -127,7 +127,7 @@
           }
 
           var licScript=document.createElement('script');
-          licScript.src='licitadas-2026.js?v=20261130-1';
+          licScript.src='licitadas-2026.js?v=20261201-1';
           licScript.onerror=function(){console.error('No se pudo cargar licitadas-2026.js');};
           document.body.appendChild(licScript);
         },50);
