@@ -33,6 +33,20 @@
     catch(e){return title(v);}
   }
   function clean(v){return String(v??'').replace(/\s+/g,' ').trim();}
+  function normalizeEstado(v){
+    const s=clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+    if(!s)return 'Sin estado';
+    if(s.includes('PRE')&&s.includes('ADJUD'))return 'Pre-Adjudicada';
+    if(s.includes('FRACAS'))return 'Fracasada';
+    if(s.includes('ADJUD'))return 'Adjudicada';
+    return title(v);
+  }
+  function estadoClass(v){
+    if(v==='Adjudicada')return'adjudicada';
+    if(v==='Pre-Adjudicada')return'preadjudicada';
+    if(v==='Fracasada')return'fracasada';
+    return'neutral';
+  }
   function pct(v){return new Intl.NumberFormat('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v)+' %';}
   function dateText(v){
     const s=clean(v);
@@ -60,6 +74,7 @@
         plazo:clean(r?.[5])||'—',
         fecha:dateText(r?.[7]),
         observaciones:obs,
+        estado:normalizeEstado(r?.[9]),
         fracasada:/FRACASAD|SIN OFERENTES/i.test(obs)&&!adj
       });
     });
@@ -104,8 +119,11 @@
           </div>
         </article>
         <article class="panel lic-status-panel">
-          <div class="panel-title"><div><h3>Estado de las obras</h3><p>Según adjudicación y resultado de la licitación</p></div></div>
-          <div id="licStatusRows" class="lic-status-rows"></div>
+          <div class="panel-title"><div><h3>Estado de las obras licitadas</h3><p>Distribución según columna Estado</p></div></div>
+          <div class="lic-status-layout">
+            <div class="lic-status-chart"><canvas id="licStatusChart"></canvas></div>
+            <div id="licStatusLegend" class="lic-status-legend"></div>
+          </div>
         </article>
       </section>
 
@@ -171,6 +189,46 @@
     });
   }
 
+  function renderStatusChart(adjudicadas,preadjudicadas,fracasadas){
+    const labels=['Adjudicada','Pre-Adjudicada','Fracasada'];
+    const data=[adjudicadas,preadjudicadas,fracasadas];
+    const colors=['#26b576','#f3b51b','#e74b55'];
+    const legend=document.getElementById('licStatusLegend');
+    if(legend){
+      legend.innerHTML=labels.map((l,i)=>{
+        const p=S.rows.length?data[i]/S.rows.length*100:0;
+        return `<div><i style="background:${colors[i]}"></i><span>${l}</span><strong>${data[i]}</strong><small>${pct(p)}</small></div>`;
+      }).join('');
+    }
+    const canvas=document.getElementById('licStatusChart');
+    if(!canvas||typeof Chart==='undefined')return;
+    try{S.statusChart?.destroy();}catch(e){}
+    S.statusChart=new Chart(canvas,{
+      type:'doughnut',
+      data:{labels,datasets:[{data,backgroundColor:colors,borderColor:'#fff',borderWidth:3}]},
+      options:{
+        responsive:true,maintainAspectRatio:false,cutout:'64%',
+        plugins:{
+          legend:{display:false},
+          tooltip:{callbacks:{label:c=>{
+            const p=S.rows.length?c.raw/S.rows.length*100:0;
+            return c.label+': '+c.raw+' · '+pct(p);
+          }}}
+        }
+      },
+      plugins:[{
+        id:'licStatusCenter',
+        afterDraw(chart){
+          const {ctx,chartArea}=chart;if(!chartArea)return;
+          const x=(chartArea.left+chartArea.right)/2,y=(chartArea.top+chartArea.bottom)/2;
+          ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillStyle='#0b2f57';ctx.font='800 27px system-ui';ctx.fillText(String(S.rows.length),x,y-7);
+          ctx.fillStyle='#49677d';ctx.font='700 11px system-ui';ctx.fillText('Obras',x,y+15);ctx.restore();
+        }
+      }]
+    });
+  }
+
   function render(){
     const total=S.rows.length;
     const budget=S.rows.reduce((s,x)=>s+x.presupuesto,0);
@@ -178,9 +236,9 @@
     const cities=new Set(S.rows.map(x=>x.localidad)).size;
     const diff=awarded-budget;
     const diffPct=budget?diff/budget*100:0;
-    const adjudicadas=S.rows.filter(x=>x.adjudicado>0).length;
-    const fracasadas=S.rows.filter(x=>x.fracasada).length;
-    const sinAdj=Math.max(0,total-adjudicadas-fracasadas);
+    const adjudicadas=S.rows.filter(x=>x.estado==='Adjudicada').length;
+    const preadjudicadas=S.rows.filter(x=>x.estado==='Pre-Adjudicada').length;
+    const fracasadas=S.rows.filter(x=>x.estado==='Fracasada').length;
 
     document.getElementById('licKpiCount').textContent=total;
     document.getElementById('licKpiBudget').textContent=moneyM(budget);
@@ -192,22 +250,19 @@
     document.getElementById('licKpiDiffPct').textContent=(diffPct>=0?'+':'')+pct(diffPct)+' · Adjudicado vs. oficial';
     document.getElementById('licitadasTabCount').textContent='('+total+')';
 
-    const status=document.getElementById('licStatusRows');
-    if(status){
-      let html=`<div class="lic-status-row awarded"><span class="lic-status-icon">✓</span><strong>${adjudicadas}</strong><span>adjudicadas</span></div>`;
-      if(fracasadas)html+=`<div class="lic-status-row failed"><span class="lic-status-icon">×</span><strong>${fracasadas}</strong><span>fracasada${fracasadas===1?'':'s'} sin oferentes</span></div>`;
-      if(sinAdj)html+=`<div class="lic-status-row pending"><span class="lic-status-icon">!</span><strong>${sinAdj}</strong><span>sin adjudicación informada</span></div>`;
-      status.innerHTML=html;
-    }
+    renderStatusChart(adjudicadas,preadjudicadas,fracasadas);
 
     const body=document.getElementById('licBody');
     body.innerHTML=S.rows.map(x=>{
       const systemClass=/saneamiento|cloaca/i.test(x.sistema)?'san':'water';
       const adj=x.adjudicado>0?`<small class="lic-adjudicado">Adjudicado ${esc(money(x.adjudicado))}</small>`:'';
       const obs=x.observaciones?`<small class="lic-observation">${esc(x.observaciones)}</small>`:'';
+      const stateTip=x.estado&&x.estado!=='Sin estado'
+        ?` <span class="lic-state-tip ${estadoClass(x.estado)}" data-tip="Estado: ${esc(x.estado)}" tabindex="0" aria-label="Estado: ${esc(x.estado)}">i</span>`
+        :'';
       return `<tr>
         <td class="lic-locality"><strong>${esc(x.localidad)}</strong></td>
-        <td class="lic-name"><strong>${esc(x.denominacion)}</strong>${obs}</td>
+        <td class="lic-name"><strong>${esc(x.denominacion)}</strong>${stateTip}${obs}</td>
         <td><span class="lic-system-pill ${systemClass}">${esc(x.sistema)}</span></td>
         <td class="numeric lic-budget-cell"><strong>${esc(money(x.presupuesto))}</strong>${adj}</td>
         <td class="lic-nowrap">${esc(x.plazo)}</td>
