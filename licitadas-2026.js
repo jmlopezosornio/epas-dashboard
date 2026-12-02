@@ -119,7 +119,7 @@
         </article>
         <article class="kpi-card lic-kpi lic-diff">
           <span class="lic-kpi-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64"><path d="M11 52h42"></path><path d="M16 52V20h14v32"></path><path d="M38 52V31h10v21"></path><path d="M34 19h12"></path><path d="M40 21v17"></path><path d="M36 25l4-4 4 4"></path><path d="M36 34l4 4 4-4"></path></svg>
+            <svg viewBox="0 0 64 64"><path d="M22 50V14"></path><path d="M14 22l8-8 8 8"></path><path d="M42 14v36"></path><path d="M34 42l8 8 8-8"></path></svg>
           </span>
           <span>Diferencia</span><strong id="licKpiDiff">$ 0</strong><small id="licKpiDiffPct">Adjudicado vs. oficial</small>
         </article>
