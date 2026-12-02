@@ -127,7 +127,7 @@
           }
 
           var licScript=document.createElement('script');
-          licScript.src='licitadas-2026.js?v=20261202-1';
+          licScript.src='licitadas-2026.js?v=20261202-2';
           licScript.onerror=function(){console.error('No se pudo cargar licitadas-2026.js');};
           document.body.appendChild(licScript);
         },50);
