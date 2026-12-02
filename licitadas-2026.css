@@ -131,3 +131,36 @@
 @media(max-width:900px){
   .lic-status-layout{grid-template-columns:1fr}
 }
+
+
+/* KPI icons · SVG consistente con resto del dashboard */
+.lic-kpi::before,.lic-kpi::after{display:none!important;content:none!important}
+.lic-kpi{padding-left:78px!important}
+.lic-kpi-icon{
+  position:absolute;
+  left:15px;
+  top:17px;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  display:grid!important;
+  place-items:center;
+  margin:0!important;
+  background:#e8f4fc;
+  border:1px solid #d5e8f5;
+}
+.lic-kpi-icon svg{
+  width:30px;
+  height:30px;
+  fill:none;
+  stroke:#117fc6;
+  stroke-width:3.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.lic-award .lic-kpi-icon{background:#eaf8f1;border-color:#d5eee0}
+.lic-award .lic-kpi-icon svg{stroke:#1d9a56}
+.lic-city .lic-kpi-icon{background:#e9f7fb;border-color:#d2edf3}
+.lic-city .lic-kpi-icon svg{stroke:#1087a7}
+.lic-diff .lic-kpi-icon{background:#eaf8f1;border-color:#d5eee0}
+.lic-diff .lic-kpi-icon svg{stroke:#1d9a56}
