@@ -94,18 +94,33 @@
     view.innerHTML=`
       <section class="licitadas-kpis">
         <article class="kpi-card lic-kpi lic-count">
+          <span class="lic-kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M18 10h22l10 10v34H18z"></path><path d="M40 10v12h12"></path><path d="M25 31h18M25 39h18M25 47h14"></path><circle cx="22" cy="31" r="1.3"></circle><circle cx="22" cy="39" r="1.3"></circle><circle cx="22" cy="47" r="1.3"></circle></svg>
+          </span>
           <span>Obras licitadas</span><strong id="licKpiCount">0</strong><small>Registros 2026</small>
         </article>
         <article class="kpi-card lic-kpi lic-budget">
+          <span class="lic-kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M32 9v46"></path><path d="M43 18c-2-4-6-6-12-6-7 0-12 4-12 9 0 13 25 7 25 21 0 6-5 10-13 10-6 0-11-2-14-6"></path></svg>
+          </span>
           <span>Presupuesto oficial</span><strong id="licKpiBudget">$ 0</strong><small>Total acumulado</small>
         </article>
         <article class="kpi-card lic-kpi lic-award">
+          <span class="lic-kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22"></circle><path d="M21 33l8 8 15-18"></path></svg>
+          </span>
           <span>Adjudicado</span><strong id="licKpiAward">$ 0</strong><small>Monto informado</small>
         </article>
         <article class="kpi-card lic-kpi lic-city">
+          <span class="lic-kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M32 8c-10 0-18 8-18 18 0 14 18 30 18 30s18-16 18-30C50 16 42 8 32 8z"></path><circle cx="32" cy="26" r="6"></circle></svg>
+          </span>
           <span>Localidades</span><strong id="licKpiCities">0</strong><small>Localidades / agrupaciones</small>
         </article>
         <article class="kpi-card lic-kpi lic-diff">
+          <span class="lic-kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M11 52h42"></path><path d="M16 52V20h14v32"></path><path d="M38 52V31h10v21"></path><path d="M34 19h12"></path><path d="M40 21v17"></path><path d="M36 25l4-4 4 4"></path><path d="M36 34l4 4 4-4"></path></svg>
+          </span>
           <span>Diferencia</span><strong id="licKpiDiff">$ 0</strong><small id="licKpiDiffPct">Adjudicado vs. oficial</small>
         </article>
       </section>
